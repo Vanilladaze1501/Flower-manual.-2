@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom - A Flower Garden</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Georgia', serif;
+    background: #fff5f8;
+    color: #75465c;
+    overflow-x: hidden;
+}
+
+/* Falling petals */
+.petal {
+    position: fixed;
+    top: -40px;
+    z-index: 1000;
+    pointer-events: none;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-30px) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* Opening explosion */
+#explosion {
+    position: fixed;
+    inset: 0;
+    background: #ffe5ee;
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    animation: disappear 1s ease 3.2s forwards;
+}
+
+.explosion-flower {
+    position: absolute;
+    font-size: 45px;
+    animation: burst 2s ease-out forwards;
+}
+
+@keyframes burst {
+    0% {
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+    }
+    30% { opacity: 1; }
+    100% {
+        transform: translate(var(--x), var(--y)) scale(1.5) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes disappear {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+/* Welcome section */
+#welcome {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    background:
+      linear-gradient(#fce5edaa, #fff1f6cc),
+      url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1600')
+      center/cover;
+}
+
+#welcome h1 {
+    font-size: clamp(45px, 8vw, 85px);
+    color: #a94f76;
+    margin-bottom: 20px;
+    animation: appear 2s ease;
+}
+
+#welcome p {
+    font-size: 20px;
+    margin-bottom: 35px;
+    color: #75465c;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+button {
+    border: none;
+    background: #c76d91;
+    color: white;
+    padding: 15px 35px;
+    border-radius: 35px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-family: inherit;
+}
+
+button:hover {
+    background: #a94f76;
+    transform: scale(1.05);
+}
+
+/* Flower collection */
+#garden {
+    display: none;
+    min-height: 100vh;
+    padding: 80px 7%;
+    text-align: center;
+    background: linear-gradient(135deg, #fff5f8, #ffe5ef);
+}
+
+#garden h2 {
+    font-size: clamp(35px, 6vw, 55px);
+    margin-bottom: 15px;
+    color: #a94f76;
+}
+
+.subtitle {
+    margin-bottom: 45px;
+    font-size: 17px;
+}
+
+.flower-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    max-width: 1150px;
+    margin: auto;
+}
+
+.flower-card {
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px #a94f7620;
+    cursor: pointer;
+    transition: 0.35s;
+}
+
+.flower-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 15px 30px #a94f7635;
+}
+
+.flower-card img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+}
+
+.flower-card h3 {
+    padding: 20px 10px 8px;
+    color: #a94f76;
+    font-size: 25px;
+}
+
+.flower-card p {
+    padding: 0 10px 23px;
+    color: #9a7182;
+}
+
+/* Flower details popup */
+#details {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #3c1834a8;
+    z-index: 1500;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.detail-box {
+    background: #fff8fa;
+    width: 100%;
+    max-width: 750px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 25px;
+    padding: 30px;
+    text-align: left;
+    position: relative;
+    animation: appear 0.4s ease;
+}
+
+.detail-box h2 {
+    color: #a94f76;
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.detail-box h3 {
+    color: #b65f83;
+    margin: 22px 0 7px;
+}
+
+.detail-box p, .detail-box li {
+    line-height: 1.7;
+    color: #765365;
+}
+
+.detail-box ul {
+    padding-left: 22px;
+}
+
+.close {
+    position: sticky;
+    float: right;
+    top: 0;
+    background: #c76d91;
+    padding: 8px 15px;
+    border-radius: 50%;
+}
+
+.detail-box img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 18px;
+    margin-bottom: 20px;
+}
+
+footer {
+    padding: 30px;
+    text-align: center;
+    background: #f7dce7;
+    color: #92516d;
+}
+
+@media(max-width: 600px) {
+    #garden { padding: 60px 6%; }
+    .detail-box { padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Flower explosion -->
+<div id="explosion"></div>
+
+<!-- Falling petals -->
+<div id="petals"></div>
+
+<!-- Welcome page -->
+<section id="welcome">
+    <h1>Welcome to Bloom 🌸</h1>
+    <p>Where every flower tells a beautiful story.</p>
+    <button onclick="enterGarden()">ENTER THE GARDEN ✿</button>
+</section>
+
+<!-- Flower collection -->
+<section id="garden">
+    <h2>The Flower Collection</h2>
+    <p class="subtitle">
+        Five beautiful flowers. Five extraordinary stories.
+        <br>Choose a flower to discover its magic.
+    </p>
+
+    <div class="flower-grid" id="flowerGrid"></div>
+</section>
+
+<!-- Flower details -->
+<div id="details" onclick="outsideClose(event)">
+    <div class="detail-box">
+        <button class="close" onclick="closeDetails()">✕</button>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<footer>
+    Made with love and flowers 🌷
+    <br><br>
+    © 2026 Bloom Garden
+</footer>
+
+<script>
+
+/* FLOWER EXPLOSION */
+
+const explosion = document.getElementById("explosion");
+
+const flowers = ["🌸","🌹","🌷","🌺","🌼","💮","🪷"];
+
+for(let i = 0; i < 35; i++) {
+    const flower = document.createElement("span");
+    flower.className = "explosion-flower";
+    flower.innerHTML = flowers[Math.floor(Math.random()*flowers.length)];
+
+    flower.style.left = "50%";
+    flower.style.top = "50%";
+    flower.style.setProperty("--x", (Math.random()-0.5)*1100+"px");
+    flower.style.setProperty("--y", (Math.random()-0.5)*900+"px");
+    flower.style.animationDelay = Math.random()*0.5+"s";
+
+    explosion.appendChild(flower);
+}
+
+/* FALLING PETALS */
+
+function createPetal() {
+    const petal = document.createElement("div");
+    petal.className = "petal";
+    petal.innerHTML = ["🌸","🌺","🌷","🌼","🩷","🌹"]
+        [Math.floor(Math.random()*6)];
+
+    petal.style.left = Math.random()*100+"vw";
+    petal.style.fontSize = (12+Math.random()*20)+"px";
+    petal.style.animationDuration = (5+Math.random()*7)+"s";
+
+    document.body.appendChild(petal);
+
+    setTimeout(() => petal.remove(), 12000);
+}
+
+setInterval(createPetal, 300);
+
+/* FLOWER INFORMATION */
+
+const flowerData = [
+{
+ name: "Roses",
+ image: "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=800",
+ origin: "Roses have a long history of cultivation, with many ancient varieties originating in Asia.",
+ colors: "Red, pink, white, yellow, orange, purple and peach.",
+ varieties: "Hybrid Tea, Floribunda, Grandiflora, Climbing Roses and Miniature Roses.",
+ benefits: "Rose petals are used in perfumes, cosmetics, rose water and some culinary preparations. Their fragrance is widely appreciated.",
+ meaning: "Love, friendship, admiration and gratitude.",
+ facts: "Roses belong to the genus Rosa and are members of the Rosaceae family."
+},
+{
+ name: "Tulips",
+ image: "https://images.unsplash.com/photo-1520763185298-1b434c919102?w=800",
+ origin: "Tulips originated across Central Asia and were cultivated extensively in the Ottoman Empire before becoming popular in Europe.",
+ colors: "Red, pink, purple, yellow, white, orange and multicoloured.",
+ varieties: "Darwin Hybrid, Triumph, Parrot, Lily-flowered and Double Late Tulips.",
+ benefits: "Tulips are popular ornamental plants, used in gardens, floral arrangements and decoration.",
+ meaning: "Perfect love, happiness and new beginnings.",
+ facts: "Tulips grow from bulbs and usually bloom during spring."
+},
+{
+ name: "Lilies",
+ image: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=800",
+ origin: "Lilies are native to temperate regions of the Northern Hemisphere, including parts of Asia, Europe and North America.",
+ colors: "White, pink, orange, yellow, red and purple.",
+ varieties: "Asiatic, Oriental, Trumpet, Martagon and Easter Lilies.",
+ benefits: "Lilies are widely used in gardens and floral arrangements. Some species also have traditional cultural uses.",
+ meaning: "Purity, renewal, devotion and elegance.",
+ facts: "True lilies belong to the genus Lilium. Some lilies are highly toxic to cats."
+},
+{
+ name: "Sunflowers",
+ image: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800",
+ origin: "Sunflowers originated in North America and were cultivated by Indigenous peoples long before their spread around the world.",
+ colors: "Golden yellow, orange, reddish-brown and cream.",
+ varieties: "Giant Sunflower, Teddy Bear, Autumn Beauty and Moulin Rouge.",
+ benefits: "Sunflower seeds are edible and nutritious. Sunflower oil is also widely used in cooking.",
+ meaning: "Happiness, loyalty, positivity and warmth.",
+ facts: "Sunflowers belong to the genus Helianthus. Mature flower heads generally face east."
+},
+{
+ name: "Orchids",
+ image: "https://images.unsplash.com/photo-1566907225472-514f5d6e9b7b?w=800",
+ origin: "Orchids occur naturally on every continent except Antarctica, with major diversity in tropical regions.",
+ colors: "White, pink, purple, yellow, green, orange and spotted combinations.",
+ varieties: "Phalaenopsis, Cattleya, Dendrobium, Vanda and Oncidium.",
+ benefits: "Orchids are valued as ornamental plants. Vanilla, an important flavouring, comes from an orchid species.",
+ meaning: "Beauty, elegance, strength and admiration.",
+ facts: "The orchid family, Orchidaceae, is one of the largest families of flowering plants."
+}
+];
+
+/* CREATE FLOWER CARDS */
+
+const grid = document.getElementById("flowerGrid");
+
+flowers.forEach((flower,index) => {
+    const card = document.createElement("div");
+    card.className = "flower-card";
+
+    card.innerHTML = `
+        <img src="${flower.image}" alt="${flower.name}">
+        <h3>${flower.name}</h3>
+        <p>Discover this beautiful flower ✿</p>
+    `;
+
+    card.onclick = () => showDetails(index);
+    grid.appendChild(card);
+});
+
+/* SHOW DETAILS */
+
+function showDetails(index) {
+    const f = flowerData[index];
+
+    document.getElementById("detailContent").innerHTML = `
+        <img src="${f.image}" alt="${f.name}">
+        <h2>${f.name} 🌸</h2>
+
+        <h3>🌍 Origin</h3>
+        <p>${f.origin}</p>
+
+        <h3>🎨 Colours</h3>
+        <p>${f.colors}</p>
+
+        <h3>🌷 Varieties</h3>
+        <p>${f.varieties}</p>
+
+        <h3>✨ Uses and Benefits</h3>
+        <p>${f.benefits}</p>
+
+        <h3>💗 Symbolism</h3>
+        <p>${f.meaning}</p>
+
+        <h3>📖 Interesting Facts</h3>
+        <p>${f.facts}</p>
+    `;
+
+    document.getElementById("details").style.display = "flex";
+}
+
+function closeDetails() {
+    document.getElementById("details").style.display = "none";
+}
+
+function outsideClose(event) {
+    if(event.target.id === "details") closeDetails();
+}
+
+/* ENTER GARDEN */
+
+function enterGarden() {
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("garden").style.display = "block";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+</script>
+</body>
+</html>
